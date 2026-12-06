@@ -31,6 +31,12 @@ from google.genai import errors as genai_errors
 from google.genai import types
 from lxml import html as lxml_html
 
+from guardrails import (
+    GuardrailError,
+    GuardrailTracker,
+    estimate_tokens_from_text,
+)
+
 
 class ConfigurationError(Exception):
     """Raised when required environment variables (like GEMINI_API_KEY) are missing."""
@@ -78,6 +84,7 @@ class ResearchResult:
     unverified_information: list[str] = field(default_factory=list)
     references: list[SourceReference] = field(default_factory=list)
     raw_text: str = ""
+    guardrail_summary: str = ""
 
 
 _IRRELEVANT_PATH_KEYWORDS = (
@@ -631,15 +638,41 @@ def _reconcile_online_presence(
     return cleaned
 
 
-def research_company(company_name: str) -> ResearchResult:
+def _record_gemini_usage(
+    tracker: GuardrailTracker,
+    response: Any,
+    prompt_text: str,
+    response_text: str,
+) -> None:
+    """Extract token counts from Gemini usage_metadata (or estimate) and enforce cost cap."""
+    usage = getattr(response, "usage_metadata", None)
+    in_tokens = getattr(usage, "prompt_token_count", None) if usage else None
+    out_tokens = getattr(usage, "candidates_token_count", None) if usage else None
+
+    if in_tokens is None:
+        in_tokens = estimate_tokens_from_text(prompt_text)
+    if out_tokens is None:
+        out_tokens = estimate_tokens_from_text(response_text)
+
+    tracker.record_api_usage(int(in_tokens), int(out_tokens))
+
+
+def research_company(
+    company_name: str,
+    tracker: GuardrailTracker | None = None,
+) -> ResearchResult:
     """
     Research a company using Gemini with Google Search grounding (with an
     automatic live DuckDuckGo web search fallback if Google Search grounding
     hits a 429 quota limit) and return a verified, structured ResearchResult.
+    Enforces step limit, allowed-tool list, and estimated cost cap via `tracker`.
     """
     clean_name = company_name.strip()
     if not clean_name:
         raise ValueError("Company name cannot be empty.")
+
+    tracker = tracker or GuardrailTracker()
+    tracker.record_step("Load configuration and initialize Gemini client")
 
     api_key, model_name = load_gemini_config()
     client = genai.Client(api_key=api_key)
@@ -652,19 +685,34 @@ def research_company(company_name: str) -> ResearchResult:
     references: list[SourceReference] = []
 
     try:
+        tracker.record_step("Run Gemini with Google Search grounding")
+        tracker.check_tool("gemini_generate")
+        tracker.check_tool("google_search")
+        tracker.check_budget_available()
+
         response = client.models.generate_content(
             model=model_name,
             contents=prompt,
             config=config,
         )
+        _record_gemini_usage(tracker, response, prompt, getattr(response, "text", "") or "")
         search_queries, references = _extract_grounding_sources(response, clean_name)
+    except GuardrailError:
+        raise
     except genai_errors.APIError as exc:
         if exc.code == 429:
             print(
                 "Note: Google Search grounding quota unavailable (429). "
                 "Using live web search fallback + Gemini synthesis...\n"
             )
+            tracker.record_step("Run live DuckDuckGo web search fallback")
+            tracker.check_tool("duckduckgo_search")
+            tracker.check_tool("http_fetch")
             search_queries, references, web_context = _fallback_web_search(clean_name)
+
+            tracker.record_step("Synthesize research brief via Gemini")
+            tracker.check_tool("gemini_generate")
+            tracker.check_budget_available()
             fallback_prompt = (
                 f"{prompt}\n\n"
                 "RETRIEVED PUBLIC WEB SOURCES (use ONLY these sources and their exact URLs):\n"
@@ -676,6 +724,11 @@ def research_company(company_name: str) -> ResearchResult:
                     contents=fallback_prompt,
                     config=types.GenerateContentConfig(temperature=0.1),
                 )
+                _record_gemini_usage(
+                    tracker, response, fallback_prompt, getattr(response, "text", "") or ""
+                )
+            except GuardrailError:
+                raise
             except genai_errors.APIError as inner_exc:
                 raise ResearchError(
                     f"Gemini API error ({inner_exc.code}): {inner_exc.message}"
@@ -705,6 +758,9 @@ def research_company(company_name: str) -> ResearchResult:
     customers = _validate_claims(list(data.get("target_customers", [])), references, unverified)
 
     # Second-pass factual audit against actual fetched source excerpts
+    tracker.record_step("Audit factual claims against fetched source excerpts")
+    tracker.check_tool("gemini_generate")
+    tracker.check_budget_available()
     all_claims = overview + products + customers
     audited_set = set(
         id(c)
@@ -742,6 +798,8 @@ def research_company(company_name: str) -> ResearchResult:
 
     growth = list(data.get("growth_opportunities", []))[:3]
 
+    tracker.record_step("Finalize verified research result")
+
     return ResearchResult(
         company_name=clean_name,
         model_used=model_name,
@@ -754,4 +812,5 @@ def research_company(company_name: str) -> ResearchResult:
         unverified_information=unverified,
         references=filtered_refs,
         raw_text=raw_text,
+        guardrail_summary=tracker.summary(),
     )
