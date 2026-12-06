@@ -1,0 +1,21 @@
+# Environment variables & secrets
+.env
+*.env
+!.env.example
+
+# Python virtual environments & cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Generated reports (keep folder, ignore generated outputs)
+reports/*.md
+reports/*.pdf
+
+# OS / IDE files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
