@@ -507,6 +507,7 @@ def _audit_claims_against_excerpts(
     claims: list[FactualClaim],
     references: list[SourceReference],
     unverified_out: list[str],
+    tracker: GuardrailTracker | None = None,
 ) -> list[FactualClaim]:
     """
     Second-pass factual audit: verify that each claim (including numbers,
@@ -544,12 +545,16 @@ def _audit_claims_against_excerpts(
             contents=audit_prompt,
             config=types.GenerateContentConfig(temperature=0.0),
         )
+        if tracker is not None:
+            _record_gemini_usage(tracker, resp, audit_prompt, getattr(resp, "text", "") or "")
         parsed = _extract_json_payload(getattr(resp, "text", "") or "")
         support_map = {
             int(r["id"]): bool(r.get("supported", False))
             for r in parsed.get("results", [])
             if "id" in r
         }
+    except GuardrailError:
+        raise
     except Exception:
         # If the audit call itself fails, keep claims that passed URL validation
         return claims
@@ -649,12 +654,13 @@ def _record_gemini_usage(
     in_tokens = getattr(usage, "prompt_token_count", None) if usage else None
     out_tokens = getattr(usage, "candidates_token_count", None) if usage else None
 
+    is_actual = in_tokens is not None and out_tokens is not None
     if in_tokens is None:
         in_tokens = estimate_tokens_from_text(prompt_text)
     if out_tokens is None:
         out_tokens = estimate_tokens_from_text(response_text)
 
-    tracker.record_api_usage(int(in_tokens), int(out_tokens))
+    tracker.record_api_usage(int(in_tokens), int(out_tokens), is_actual=is_actual)
 
 
 def research_company(
@@ -765,7 +771,7 @@ def research_company(
     audited_set = set(
         id(c)
         for c in _audit_claims_against_excerpts(
-            client, model_name, all_claims, references, unverified
+            client, model_name, all_claims, references, unverified, tracker=tracker
         )
     )
     overview = [c for c in overview if id(c) in audited_set]

@@ -101,6 +101,7 @@ class GuardrailTracker:
     tools_called: list[str] = field(default_factory=list)
     input_tokens_used: int = 0
     output_tokens_used: int = 0
+    tokens_are_actual: bool = True
     estimated_cost_usd: float = 0.0
     cost_is_estimate: bool = True
 
@@ -143,11 +144,14 @@ class GuardrailTracker:
         self,
         input_tokens: int,
         output_tokens: int,
+        is_actual: bool = True,
     ) -> float:
         """
         Record token usage and update estimated USD cost.
         Raises CostCapExceededError if the budget cap is exceeded.
         """
+        if not is_actual:
+            self.tokens_are_actual = False
         self.input_tokens_used += max(0, input_tokens)
         self.output_tokens_used += max(0, output_tokens)
 

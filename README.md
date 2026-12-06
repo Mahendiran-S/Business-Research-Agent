@@ -85,3 +85,14 @@ Run the automated test suite:
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
+
+## Agent Evaluation (Quest 3)
+
+Evaluate the live agent against the 10-question dataset (`eval_dataset.json`) and export metrics to `reports/evaluation_results.xlsx`:
+```powershell
+.\.venv\Scripts\python.exe evaluate_agent.py
+```
+
+The generated Excel workbook contains:
+- **Evaluation Results:** Question ID, Test Question, Expected Answer, Actual Answer, Accuracy Score (`0.00`–`1.00`), Execution Time (`s`), Token Usage, Estimated or Actual Cost, Pass/Fail (`PASS >= 0.70`), and Source References.
+- **Summary:** Overall accuracy, Pass/Fail count, total/average execution time, total tokens, total estimated cost, scoring rubric, and cost estimation disclaimer.

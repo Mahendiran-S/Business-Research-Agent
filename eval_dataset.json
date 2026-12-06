@@ -1,0 +1,116 @@
+[
+  {
+    "question_id": "Q01",
+    "company_name": "Zoho Corporation",
+    "target_field": "overview",
+    "question": "Where is Zoho Corporation's corporate headquarters located and is it privately held?",
+    "expected_answer": "Zoho Corporation's corporate headquarters is in Chennai, Tamil Nadu, India, and it is a privately held (bootstrapped) software company.",
+    "expected_keywords": ["Chennai", "India", "private"],
+    "reference_sources": [
+      "https://www.zoho.com/ourstory.html",
+      "https://www.linkedin.com/company/zoho"
+    ]
+  },
+  {
+    "question_id": "Q02",
+    "company_name": "Zoho Corporation",
+    "target_field": "products_and_services",
+    "question": "What core products and services does Zoho Corporation sell?",
+    "expected_answer": "Zoho offers a cloud software suite of 55+ business products including Zoho CRM, Zoho Books, Zoho Mail, Zoho Desk, and ManageEngine.",
+    "expected_keywords": ["CRM", "cloud", "55", "ManageEngine"],
+    "reference_sources": [
+      "https://www.zoho.com/",
+      "https://www.linkedin.com/company/zoho"
+    ]
+  },
+  {
+    "question_id": "Q03",
+    "company_name": "Zoho Corporation",
+    "target_field": "online_presence",
+    "question": "What are Zoho Corporation's official website and LinkedIn profile?",
+    "expected_answer": "Official website is https://www.zoho.com/ and official LinkedIn is https://www.linkedin.com/company/zoho.",
+    "expected_keywords": ["zoho.com", "linkedin.com/company/zoho"],
+    "reference_sources": [
+      "https://www.zoho.com/",
+      "https://www.linkedin.com/company/zoho"
+    ]
+  },
+  {
+    "question_id": "Q04",
+    "company_name": "Freshworks",
+    "target_field": "overview",
+    "question": "What is Freshworks and where is it headquartered?",
+    "expected_answer": "Freshworks is a SaaS company providing customer and employee experience software, headquartered in San Mateo, California.",
+    "expected_keywords": ["San Mateo", "SaaS", "software"],
+    "reference_sources": [
+      "https://www.freshworks.com/company/about/",
+      "https://www.linkedin.com/company/freshworks-inc"
+    ]
+  },
+  {
+    "question_id": "Q05",
+    "company_name": "Freshworks",
+    "target_field": "products_and_services",
+    "question": "What flagship products does Freshworks offer?",
+    "expected_answer": "Freshworks offers Freshdesk, Freshservice, and Freshsales for customer support, IT service management, and CRM.",
+    "expected_keywords": ["Freshdesk", "Freshservice", "CRM"],
+    "reference_sources": [
+      "https://www.freshworks.com/"
+    ]
+  },
+  {
+    "question_id": "Q06",
+    "company_name": "Stripe",
+    "target_field": "products_and_services",
+    "question": "What core products and services does Stripe provide?",
+    "expected_answer": "Stripe provides online payment processing infrastructure, billing, Connect, and financial APIs for internet businesses.",
+    "expected_keywords": ["payment", "API", "billing"],
+    "reference_sources": [
+      "https://stripe.com/"
+    ]
+  },
+  {
+    "question_id": "Q07",
+    "company_name": "Stripe",
+    "target_field": "target_customers",
+    "question": "Who are Stripe's target customers?",
+    "expected_answer": "Stripe serves startups, SMBs, and global enterprises building online commerce, marketplaces, and SaaS platforms.",
+    "expected_keywords": ["business", "enterprise", "startup"],
+    "reference_sources": [
+      "https://stripe.com/customers"
+    ]
+  },
+  {
+    "question_id": "Q08",
+    "company_name": "Shopify",
+    "target_field": "products_and_services",
+    "question": "What does Shopify's platform enable businesses to do?",
+    "expected_answer": "Shopify is an e-commerce platform that enables merchants to build online stores, process payments, and sell across web and retail channels.",
+    "expected_keywords": ["commerce", "store", "merchant"],
+    "reference_sources": [
+      "https://www.shopify.com/"
+    ]
+  },
+  {
+    "question_id": "Q09",
+    "company_name": "Canva",
+    "target_field": "overview",
+    "question": "Where was Canva founded and what is its core business?",
+    "expected_answer": "Canva is an online visual communication and graphic design platform founded in Australia.",
+    "expected_keywords": ["design", "Australia", "platform"],
+    "reference_sources": [
+      "https://www.canva.com/about/"
+    ]
+  },
+  {
+    "question_id": "Q10",
+    "company_name": "Atlassian",
+    "target_field": "products_and_services",
+    "question": "What collaboration and software development products does Atlassian sell?",
+    "expected_answer": "Atlassian sells team collaboration and software development tools including Jira, Confluence, and Trello.",
+    "expected_keywords": ["Jira", "Confluence", "collaboration"],
+    "reference_sources": [
+      "https://www.atlassian.com/software"
+    ]
+  }
+]
